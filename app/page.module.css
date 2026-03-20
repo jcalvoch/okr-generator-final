@@ -385,31 +385,36 @@
 .dashboardHeroTitle {
   margin: 0;
   text-align: center;
-  line-height: 1.22;
+  line-height: 1.2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
 }
 
-.dashboardHeroGradient {
+.dashboardHeroLine1 {
+  display: block;
   font-size: clamp(1.65rem, 4.4vw, 2.8rem);
   font-weight: 800;
   letter-spacing: -0.035em;
-  background: linear-gradient(118deg, #1e40af 0%, #4f46e5 40%, #0d9488 92%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 4px 22px rgba(79, 70, 229, 0.2));
+  line-height: 1.15;
 }
 
-.dashboardHeroSep {
-  font-size: clamp(1rem, 2.4vw, 1.45rem);
-  font-weight: 500;
-  color: var(--preview-gray);
+.dashboardHeroMain {
+  color: var(--color-primary);
 }
 
-.dashboardHeroCompany {
-  font-size: clamp(1.1rem, 2.7vw, 1.7rem);
+.dashboardHeroAccent {
+  color: #0d9488;
+}
+
+.dashboardHeroCompanyLine {
+  display: block;
+  font-size: clamp(1.1rem, 2.7vw, 1.65rem);
   font-weight: 700;
   color: var(--color-text);
   letter-spacing: -0.025em;
+  margin-top: 0.15rem;
 }
 
 .caseGlobalStack {

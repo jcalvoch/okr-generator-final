@@ -161,7 +161,7 @@ export default function GeneradorPage() {
         <div className={styles.formBlock}>
           <h3 className={styles.formSubsectionTitle}>Contexto del caso (una vez)</h3>
           <div className={styles.formGroup}>
-            <label htmlFor="companyName">Nombre de la empresa (título del dashboard)</label>
+            <label htmlFor="companyName">Nombre de la empresa (línea bajo el título del dashboard)</label>
             <input
               id="companyName"
               type="text"

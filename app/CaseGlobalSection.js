@@ -10,9 +10,11 @@ export default function CaseGlobalSection({ caseContext, styles }) {
     <>
       <header className={styles.dashboardHero}>
         <h1 className={styles.dashboardHeroTitle}>
-          <span className={styles.dashboardHeroGradient}>Dashboard de evolución digital</span>
-          <span className={styles.dashboardHeroSep}> — </span>
-          <span className={styles.dashboardHeroCompany}>{cc.companyName?.trim() || "—"}</span>
+          <span className={styles.dashboardHeroLine1}>
+            <span className={styles.dashboardHeroMain}>Dashboard de evolución </span>
+            <span className={styles.dashboardHeroAccent}>digital</span>
+          </span>
+          <span className={styles.dashboardHeroCompanyLine}>{cc.companyName?.trim() || "—"}</span>
         </h1>
       </header>
 

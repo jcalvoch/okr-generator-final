@@ -1,6 +1,6 @@
 # OKR Generator
 
-Aplicación Next.js para crear y previsualizar OKRs: **título del dashboard** («Dashboard de evolución digital — empresa»), **contexto global** (nombre de empresa, objetivos estratégicos del caso, tomador/a de decisiones, tarea, entorno), **KPIs** con vínculo a objetivos/KRs, **razonamiento del OKR** y **relevancia por pivote**. Los pivotes (1–6, nombres en `PIVOTE_NAMES`) comparten el bloque global encima de las pestañas. Persistencia: `{ pivotes, caseContext }` en `sessionStorage`.
+Aplicación Next.js para crear y previsualizar OKRs: **título del dashboard** (línea 1: «Dashboard de evolución digital»; línea 2: nombre de empresa), **contexto global** (nombre de empresa, objetivos estratégicos del caso, tomador/a de decisiones, tarea, entorno), **KPIs** con vínculo a objetivos/KRs, **razonamiento del OKR** y **relevancia por pivote**. Los pivotes (1–6, nombres en `PIVOTE_NAMES`) comparten el bloque global encima de las pestañas. Persistencia: `{ pivotes, caseContext }` en `sessionStorage`.
 
 ## Setup
 
