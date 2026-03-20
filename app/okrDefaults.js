@@ -1,13 +1,15 @@
+export const PLACEHOLDER_STRATEGIC_OBJECTIVES =
+  "[Placeholder] Objetivos estratégicos del caso (más amplios que los OKR por pivote). Sustituir según el trabajo.";
+
 export const PLACEHOLDER_CASE_CONTEXT = {
   decisionMaker:
     "[Placeholder] Tomador/a de decisiones: ej. director/a de transformación digital o comité ejecutivo.",
   task: "[Placeholder] Tarea central del caso: ej. priorizar iniciativas y medir avance en la evolución digital.",
   environment:
     "[Placeholder] Entorno: ej. organización regulada, múltiples canales, presión por time-to-market y datos.",
+  companyName: "[Placeholder] Nombre de la empresa",
+  strategicObjectives: PLACEHOLDER_STRATEGIC_OBJECTIVES,
 };
-
-export const PLACEHOLDER_STRATEGIC_OBJECTIVES =
-  "[Placeholder] Objetivos estratégicos del caso (más amplios que el OKR de este pivote). Sustituir según el trabajo.";
 
 export const PLACEHOLDER_PIVOT_RELEVANCE =
   "[Placeholder] En este caso, esta dimensión del marco importa porque… (sustituir según el trabajo).";
@@ -52,24 +54,54 @@ export const PIVOTE_NAMES = [
   "Acceso y Uso de Datos",
   "Ecosistemas Colaborativos",
 ];
+
+/** Tipos de mini-gráfico por KPI (Recharts + vista solo valor). */
+export const KPI_CHART_TYPE_IDS = [
+  "bars",
+  "line",
+  "area",
+  "horizontal",
+  "radial",
+  "valueFocus",
+];
+
+export const KPI_CHART_TYPE_OPTIONS = [
+  { id: "bars", label: "Barras verticales (serie por periodo)" },
+  { id: "line", label: "Línea (tendencia temporal)" },
+  { id: "area", label: "Área (evolución)" },
+  { id: "horizontal", label: "Barras horizontales (comparación)" },
+  { id: "radial", label: "Medidor semicircular (proporción / %)" },
+  { id: "valueFocus", label: "Solo valor (KPI cualitativo, sin serie)" },
+];
+
+export function normalizeKpiChartType(raw, index) {
+  const id = typeof raw === "string" ? raw.trim() : "";
+  if (KPI_CHART_TYPE_IDS.includes(id)) return id;
+  const i = Number.isFinite(index) ? index : 0;
+  return KPI_CHART_TYPE_IDS[i % KPI_CHART_TYPE_IDS.length];
+}
+
 export const defaultKPIs = [
   {
     title: "Porcentaje de nuevas iniciativas que incluyen involucramiento del cliente",
     value: "60%",
     trend: "↑ +5% vs mes anterior",
     servesObjective: "[Placeholder] Apoya el seguimiento del avance hacia los resultados clave vinculados a co-creación.",
+    chartType: "bars",
   },
   {
     title: "Tiempo promedio desde insight → requisito documentado",
     value: "35 días",
     trend: "↑ +12% vs mes anterior",
     servesObjective: "[Placeholder] Operacionaliza el KR2 al reflejar velocidad de cierre insight–requisito.",
+    chartType: "line",
   },
   {
     title: "Net Promoter Score (NPS) en productos nuevos",
     value: "6.5/8",
     trend: "↑ +0.3 vs mes anterior",
     servesObjective: "[Placeholder] Indicador de resultado percibido alineado con el valor entregado al cliente.",
+    chartType: "radial",
   },
 ];
 export const defaultReasoning = `KR1: Durante la co-creación con el cliente es de vital importancia conocer cuáles son las partes en los procesos u operaciones de nuestros clientes donde podríamos aliviar esos problemas a través de productos. Estos puntos de dolor identificados tienen que ser accionables y relevantes para las capacidades de Huawei, por lo que es importante especificar que estos tienen que llevar a la creación de un requisito de producto.
@@ -78,41 +110,173 @@ KR2: Para una verdadera co-creación, el cliente no solamente requiere establece
 
 const defaultKrEmpty = { description: "", actual: 0, meta: 0, inicio: 0 };
 
+export const EXEC_OKR_SCOPE_IDS = ["objective", "kr1", "kr2", "kr3"];
+
+export const EXEC_OKR_SCOPE_OPTIONS = [
+  { id: "objective", label: "Objetivo OKR" },
+  { id: "kr1", label: "Resultado clave 1" },
+  { id: "kr2", label: "Resultado clave 2" },
+  { id: "kr3", label: "Resultado clave 3" },
+];
+
+export const EXEC_PRIORITY_OPTIONS = [
+  { id: "alta", label: "Alta" },
+  { id: "media", label: "Media" },
+  { id: "baja", label: "Baja" },
+];
+
+const EXEC_PRIORITY_IDS = ["alta", "media", "baja"];
+
+function execExcerpt(text, maxLen) {
+  if (text == null) return "";
+  let t = String(text).replace(/\s+/g, " ").trim();
+  if (!t) return "";
+  if (t.length <= maxLen) return t;
+  return `${t.slice(0, maxLen - 1).trimEnd()}…`;
+}
+
+/**
+ * Tres recomendaciones placeholder derivadas del objetivo y de los KRs del pivote (texto real del caso).
+ */
+function executiveRecommendationsFromPivotPh(pivot) {
+  const objFull = pivot?.objective ?? "";
+  const k1Full = pivot?.kr1?.description ?? "";
+  const k2Full = pivot?.kr2?.description ?? "";
+  const k3Full = pivot?.kr3?.description ?? "";
+
+  const title1 = execExcerpt(objFull, 8)
+    ? `Decisión ejecutiva prioritaria: ${execExcerpt(objFull, 72)}`
+    : "Decisión ejecutiva explícita para destrabar el siguiente tramo";
+  const desc1 = execExcerpt(objFull, 8)
+    ? `Alinear comité o sponsor con el foco del objetivo OKR: ${execExcerpt(objFull, 168)}`
+    : "Qué debe acordar el comité o el sponsor (prioridad, presupuesto o alcance) para que el OKR avance sin ambigüedad.";
+
+  const title2 = execExcerpt(k1Full, 8)
+    ? `Impulso al KR1: ${execExcerpt(k1Full, 66)}`
+    : "Acción focalizada en el primer resultado clave";
+  const desc2 = execExcerpt(k1Full, 8)
+    ? `Definir hitos, datos y responsables para cerrar la brecha del primer resultado clave: ${execExcerpt(k1Full, 150)}`
+    : "Medición, proceso o capacidad concreta que alimente el avance medible del KR1 y los KPIs vinculados.";
+
+  const useKr3 = execExcerpt(k3Full, 8);
+  const title3 = useKr3
+    ? `Plan de cierre en KR3: ${execExcerpt(k3Full, 60)}`
+    : execExcerpt(k2Full, 8)
+      ? `Seguimiento al KR2: ${execExcerpt(k2Full, 60)}`
+      : "Mitigar riesgos o acelerar el siguiente resultado clave";
+  const desc3 = useKr3
+    ? `Acciones y controles alineados al tercer resultado clave: ${execExcerpt(k3Full, 152)}`
+    : execExcerpt(k2Full, 8)
+      ? `Mitigar riesgos y sostener la cadencia hacia la meta del KR2: ${execExcerpt(k2Full, 152)}`
+      : "Iniciativa alineada al KR2 o KR3 con responsable sugerido.";
+
+  const rows = [
+    {
+      okrScope: "objective",
+      priority: "alta",
+      title: ph(title1),
+      description: ph(desc1),
+      statusNote: "",
+      isAchieved: false,
+    },
+    {
+      okrScope: "kr1",
+      priority: "media",
+      title: ph(title2),
+      description: ph(desc2),
+      statusNote: "",
+      isAchieved: false,
+    },
+    {
+      okrScope: useKr3 ? "kr3" : "kr2",
+      priority: "media",
+      title: ph(title3),
+      description: ph(desc3),
+      statusNote: "",
+      isAchieved: false,
+    },
+  ];
+  return rows.map((r, i) => normalizeExecutiveRecommendation(r, i));
+}
+
+function defaultExecutiveRecommendationsFromTemplate() {
+  return executiveRecommendationsFromPivotPh({
+    objective: "",
+    kr1: { description: "" },
+    kr2: { description: "" },
+    kr3: { description: "" },
+  });
+}
+
+export function normalizeExecutiveRecommendation(r, index) {
+  const i = Number.isFinite(index) ? index : 0;
+  const p = typeof r?.priority === "string" ? r.priority.trim().toLowerCase() : "";
+  const priority = EXEC_PRIORITY_IDS.includes(p) ? p : EXEC_PRIORITY_IDS[i % 3];
+  const s = r?.okrScope;
+  const okrScope = EXEC_OKR_SCOPE_IDS.includes(s) ? s : EXEC_OKR_SCOPE_IDS[i % 4];
+  return {
+    okrScope,
+    priority,
+    title: r?.title != null ? String(r.title) : "",
+    description: r?.description != null ? String(r.description) : "",
+    statusNote: r?.statusNote != null ? String(r.statusNote) : "",
+    isAchieved: Boolean(r?.isAchieved),
+  };
+}
+
+function padExecutiveRecommendations(list) {
+  const template = defaultExecutiveRecommendationsFromTemplate();
+  const src = Array.isArray(list) ? list : [];
+  const normalized = src.map((r, idx) => normalizeExecutiveRecommendation(r, idx));
+  while (normalized.length < 3) {
+    normalized.push(
+      normalizeExecutiveRecommendation(template[normalized.length] ?? {}, normalized.length),
+    );
+  }
+  return normalized.slice(0, 6);
+}
+
 export function getDefaultPreviewData() {
+  const objective = ph(defaultObjective);
+  const period = ph(defaultPeriod);
+  const kr1 = { ...defaultKR1, description: ph(defaultKR1.description) };
+  const kr2 = { ...defaultKR2, description: ph(defaultKR2.description) };
+  const kr3 = { ...defaultKR3, description: ph(defaultKR3.description) };
   return {
     previewPageTitle: ph(defaultPreviewTitle),
-    objective: ph(defaultObjective),
-    period: ph(defaultPeriod),
-    // Copias para que cada pivote tenga su propio estado; no reutilizar defaultKR* por referencia.
-    kr1: { ...defaultKR1, description: ph(defaultKR1.description) },
-    kr2: { ...defaultKR2, description: ph(defaultKR2.description) },
-    kr3: { ...defaultKR3, description: ph(defaultKR3.description) },
-    kpis: defaultKPIs.map((k) => ({
+    objective,
+    period,
+    kr1,
+    kr2,
+    kr3,
+    kpis: defaultKPIs.map((k, i) => ({
       ...k,
+      chartType: normalizeKpiChartType(k.chartType, i),
       title: ph(k.title),
       value: ph(k.value),
       trend: ph(k.trend),
       servesObjective: ph(k.servesObjective),
     })),
     reasoning: ph(defaultReasoning),
-    strategicObjectives: ph(PLACEHOLDER_STRATEGIC_OBJECTIVES),
     pivotRelevance: ph(PLACEHOLDER_PIVOT_RELEVANCE),
+    executiveRecommendations: executiveRecommendationsFromPivotPh({ objective, kr1, kr2, kr3 }),
   };
 }
 
-function normalizeKpi(k) {
+function normalizeKpi(k, index) {
   return {
     title: k?.title ?? "",
     value: k?.value ?? "",
     trend: k?.trend ?? "",
     servesObjective: k?.servesObjective ?? "",
+    chartType: normalizeKpiChartType(k?.chartType, index),
   };
 }
 
 function padKpisToThree(kpis) {
-  const list = Array.isArray(kpis) ? kpis.map(normalizeKpi) : [];
+  const list = Array.isArray(kpis) ? kpis.map((k, i) => normalizeKpi(k, i)) : [];
   while (list.length < 3) {
-    list.push(normalizeKpi({}));
+    list.push(normalizeKpi({}, list.length));
   }
   return list.slice(0, 3);
 }
@@ -122,34 +286,61 @@ export function normalizePivot(p) {
   const base = getDefaultPreviewData();
   const merged = { ...base, ...p };
   const raw = p && typeof p === "object" ? p : {};
-  const strategicObjectives = Object.prototype.hasOwnProperty.call(raw, "strategicObjectives")
-    ? merged.strategicObjectives
-    : PLACEHOLDER_STRATEGIC_OBJECTIVES;
   const pivotRelevance = Object.prototype.hasOwnProperty.call(raw, "pivotRelevance")
     ? merged.pivotRelevance
     : PLACEHOLDER_PIVOT_RELEVANCE;
 
+  const { strategicObjectives: _legacySo, ...rest } = merged;
+
+  const kr1n = { ...(merged.kr1 ?? defaultKrEmpty) };
+  const kr2n = { ...(merged.kr2 ?? defaultKrEmpty) };
+  const kr3n = { ...(merged.kr3 ?? defaultKrEmpty) };
+  const er = merged.executiveRecommendations;
+  const executiveRecommendations =
+    !Array.isArray(er) || er.length === 0
+      ? executiveRecommendationsFromPivotPh({
+          objective: merged.objective ?? "",
+          kr1: kr1n,
+          kr2: kr2n,
+          kr3: kr3n,
+        })
+      : padExecutiveRecommendations(er);
+
   return {
-    ...merged,
-    kr1: { ...(merged.kr1 ?? defaultKrEmpty) },
-    kr2: { ...(merged.kr2 ?? defaultKrEmpty) },
-    kr3: { ...(merged.kr3 ?? defaultKrEmpty) },
+    ...rest,
+    kr1: kr1n,
+    kr2: kr2n,
+    kr3: kr3n,
     kpis: padKpisToThree(merged.kpis),
     reasoning: merged.reasoning ?? "",
-    strategicObjectives,
     pivotRelevance,
+    executiveRecommendations,
   };
 }
 
-export function normalizeCaseContext(cc) {
+/**
+ * @param {object | null | undefined} cc
+ * @param {object[] | undefined} pivotes — opcional: migra strategicObjectives del primer pivote si faltaba en cc (datos viejos).
+ */
+export function normalizeCaseContext(cc, pivotes) {
   const d = PLACEHOLDER_CASE_CONTEXT;
-  if (!cc || typeof cc !== "object") {
-    return { ...d };
+  const base = !cc || typeof cc !== "object" ? {} : cc;
+  let strategicObjectives = base.strategicObjectives ?? d.strategicObjectives;
+  const soEmpty =
+    strategicObjectives == null || (typeof strategicObjectives === "string" && strategicObjectives.trim() === "");
+  if (soEmpty && pivotes?.length && pivotes[0]?.strategicObjectives) {
+    strategicObjectives = pivotes[0].strategicObjectives;
   }
+  if (strategicObjectives == null || (typeof strategicObjectives === "string" && strategicObjectives.trim() === "")) {
+    strategicObjectives = d.strategicObjectives;
+  }
+
   return {
-    decisionMaker: cc.decisionMaker ?? d.decisionMaker,
-    task: cc.task ?? d.task,
-    environment: cc.environment ?? d.environment,
+    decisionMaker: base.decisionMaker ?? d.decisionMaker,
+    task: base.task ?? d.task,
+    environment: base.environment ?? d.environment,
+    companyName: base.companyName ?? d.companyName,
+    strategicObjectives,
   };
 }
 
@@ -458,9 +649,28 @@ function shallowClonePivot(p) {
         : {}),
     })),
     reasoning: ph(p.reasoning),
+    ...((Array.isArray(p.executiveRecommendations)
+      ? {
+          executiveRecommendations: p.executiveRecommendations.map((r, i) => {
+            const n = normalizeExecutiveRecommendation(r, i);
+            return {
+              ...n,
+              title: ph(n.title),
+              description: ph(n.description),
+              statusNote: n.statusNote ? ph(n.statusNote) : "",
+            };
+          }),
+        }
+      : {
+          executiveRecommendations: executiveRecommendationsFromPivotPh({
+            objective: ph(p.objective),
+            kr1: { ...p.kr1, description: ph(p.kr1.description) },
+            kr2: { ...p.kr2, description: ph(p.kr2.description) },
+            kr3: { ...p.kr3, description: ph(p.kr3.description) },
+          }),
+        })),
   };
 }
-
 export function getDefaultPivotes(count) {
   if (count === 3) {
     return RAPS_PIVOTES.map((p) => shallowClonePivot(p));

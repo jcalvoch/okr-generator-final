@@ -26,7 +26,7 @@ export default function Home() {
         ? data.pivotes.map(normalizePivot)
         : [normalizePivot(data)];
       setPivotes(list);
-      setCaseContext(normalizeCaseContext(data.caseContext));
+      setCaseContext(normalizeCaseContext(data.caseContext, list));
     } catch (_) {
       setPivotes(getDefaultPivotes(6).map(normalizePivot));
       setCaseContext(normalizeCaseContext(undefined));

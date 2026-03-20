@@ -18,6 +18,11 @@
   --font-size-body: 0.9375rem;
   --font-size-small: 0.8125rem;
   --font-size-caption: 0.75rem;
+  /* KPI / Recharts – heredan la paleta del tema */
+  --kpi-chart-primary: var(--color-primary);
+  --kpi-chart-accent: var(--color-primary-light);
+  --kpi-chart-tick: var(--color-text-muted);
+  --kpi-chart-track: var(--color-border);
 }
 
 @media (prefers-color-scheme: dark) {

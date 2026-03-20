@@ -4,13 +4,18 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import styles from "../page.module.css";
 import OKRDashboard from "../OKRDashboard";
+import CaseGlobalSection from "../CaseGlobalSection";
 import {
   getDefaultPreviewData,
   getDefaultPivotes,
   PIVOTE_NAMES,
   normalizePivot,
   normalizeCaseContext,
+  KPI_CHART_TYPE_OPTIONS,
+  EXEC_OKR_SCOPE_OPTIONS,
+  EXEC_PRIORITY_OPTIONS,
 } from "../okrDefaults";
+import ExecutiveSummaryBoard from "../ExecutiveSummaryBoard";
 
 const STORAGE_KEY = "okr-preview-data";
 const MAX_PIVOTES = 6;
@@ -37,7 +42,7 @@ export default function GeneradorPage() {
         setNumPivotesState(list.length);
         setPivotes(list);
       }
-      setCaseContext(normalizeCaseContext(data.caseContext));
+      setCaseContext(normalizeCaseContext(data.caseContext, list));
     } catch (_) {
       /* keep default state */
     }
@@ -79,7 +84,10 @@ export default function GeneradorPage() {
       return prev;
     });
     setActivePivotIndex((i) => Math.min(i, count - 1));
-    setActivePreviewIndex((i) => Math.min(i, count - 1));
+    setActivePreviewIndex((i) => {
+      if (i < count) return Math.min(i, count - 1);
+      return count;
+    });
   }, []);
 
   const openPreviewPage = () => {
@@ -126,6 +134,17 @@ export default function GeneradorPage() {
     });
   };
 
+  const updatePivotExecRec = (index, field, value) => {
+    setPivotes((prev) => {
+      const next = [...prev];
+      const cur = next[activePivotIndex];
+      const list = [...(cur.executiveRecommendations || [])];
+      list[index] = { ...list[index], [field]: value };
+      next[activePivotIndex] = { ...cur, executiveRecommendations: list };
+      return next;
+    });
+  };
+
   return (
     <div className={styles.wrapper}>
       <header className={styles.header}>
@@ -141,6 +160,26 @@ export default function GeneradorPage() {
 
         <div className={styles.formBlock}>
           <h3 className={styles.formSubsectionTitle}>Contexto del caso (una vez)</h3>
+          <div className={styles.formGroup}>
+            <label htmlFor="companyName">Nombre de la empresa (título del dashboard)</label>
+            <input
+              id="companyName"
+              type="text"
+              value={caseContext.companyName}
+              onChange={(e) => updateCaseContext("companyName", e.target.value)}
+              placeholder="ej. ACME Corp"
+            />
+          </div>
+          <div className={styles.formGroup}>
+            <label htmlFor="strategicObjectivesGlobal">Objetivos del caso (estratégicos)</label>
+            <textarea
+              id="strategicObjectivesGlobal"
+              value={caseContext.strategicObjectives}
+              onChange={(e) => updateCaseContext("strategicObjectives", e.target.value)}
+              rows={3}
+              placeholder="Objetivos generales del caso; aplican a todos los pivotes"
+            />
+          </div>
           <div className={styles.formGroup}>
             <label htmlFor="decisionMaker">Tomador/a de decisiones</label>
             <textarea
@@ -210,16 +249,6 @@ export default function GeneradorPage() {
               value={p.previewPageTitle}
               onChange={(e) => updatePivot("previewPageTitle", e.target.value)}
               placeholder="ej. Objetivo de Innovación Centrada con el Cliente"
-            />
-          </div>
-          <div className={styles.formGroup}>
-            <label htmlFor="strategicObjectives">Objetivos del caso (estratégicos)</label>
-            <textarea
-              id="strategicObjectives"
-              value={p.strategicObjectives}
-              onChange={(e) => updatePivot("strategicObjectives", e.target.value)}
-              rows={3}
-              placeholder="Objetivos más amplios que el OKR de este pivote"
             />
           </div>
           <div className={styles.formGroup}>
@@ -385,9 +414,107 @@ export default function GeneradorPage() {
                   onChange={(e) => updatePivotKpi(i, "servesObjective", e.target.value)}
                   placeholder="Qué objetivo o resultado clave atiende este indicador"
                 />
+                <div className={styles.formGroup}>
+                  <label className={styles.kpiChartTypeLabel} htmlFor={`kpi-chart-${i}`}>
+                    Tipo de gráfico (vista previa)
+                  </label>
+                  <select
+                    id={`kpi-chart-${i}`}
+                    className={styles.kpiChartTypeSelect}
+                    value={p.kpis[i]?.chartType ?? "bars"}
+                    onChange={(e) => updatePivotKpi(i, "chartType", e.target.value)}
+                  >
+                    {KPI_CHART_TYPE_OPTIONS.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             ))}
           </div>
+        </div>
+
+        <div className={styles.formBlock}>
+          <h3 className={styles.formSubsectionTitle}>Recomendaciones — resumen ejecutivo (este pivote)</h3>
+          <p className={styles.formHint}>
+            Tres tarjetas por pivote; aparecen en la pestaña final &quot;Resumen ejecutivo&quot; del panel.
+          </p>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className={styles.execRecFormBlock}>
+              <div className={styles.execRecFormRow}>
+                <div className={styles.formGroup}>
+                  <label htmlFor={`exec-okr-${i}`}>Vinculación OKR · tarjeta {i + 1}</label>
+                  <select
+                    id={`exec-okr-${i}`}
+                    value={p.executiveRecommendations?.[i]?.okrScope ?? "objective"}
+                    onChange={(e) => updatePivotExecRec(i, "okrScope", e.target.value)}
+                  >
+                    {EXEC_OKR_SCOPE_OPTIONS.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className={styles.formGroup}>
+                  <label htmlFor={`exec-prio-${i}`}>Prioridad</label>
+                  <select
+                    id={`exec-prio-${i}`}
+                    value={p.executiveRecommendations?.[i]?.priority ?? "media"}
+                    onChange={(e) => updatePivotExecRec(i, "priority", e.target.value)}
+                  >
+                    {EXEC_PRIORITY_OPTIONS.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className={styles.formGroup}>
+                <label htmlFor={`exec-title-${i}`}>Título de la recomendación</label>
+                <input
+                  id={`exec-title-${i}`}
+                  type="text"
+                  value={p.executiveRecommendations?.[i]?.title ?? ""}
+                  onChange={(e) => updatePivotExecRec(i, "title", e.target.value)}
+                  placeholder="ej. Elevar decisión al comité ejecutivo"
+                />
+              </div>
+              <div className={styles.formGroup}>
+                <label htmlFor={`exec-desc-${i}`}>Descripción / justificación</label>
+                <textarea
+                  id={`exec-desc-${i}`}
+                  rows={2}
+                  value={p.executiveRecommendations?.[i]?.description ?? ""}
+                  onChange={(e) => updatePivotExecRec(i, "description", e.target.value)}
+                  placeholder="Contexto breve y siguiente paso sugerido"
+                />
+              </div>
+              <div className={styles.execRecFormRow}>
+                <div className={styles.formGroup}>
+                  <label htmlFor={`exec-status-${i}`}>Estado o nota (opcional)</label>
+                  <input
+                    id={`exec-status-${i}`}
+                    type="text"
+                    value={p.executiveRecommendations?.[i]?.statusNote ?? ""}
+                    onChange={(e) => updatePivotExecRec(i, "statusNote", e.target.value)}
+                    placeholder="ej. Logrado en Q4"
+                  />
+                </div>
+                <label className={styles.execRecCheck}>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(p.executiveRecommendations?.[i]?.isAchieved)}
+                    onChange={(e) => updatePivotExecRec(i, "isAchieved", e.target.checked)}
+                  />
+                  Marcar como logrado (muestra ✓)
+                </label>
+              </div>
+            </div>
+          ))}
         </div>
 
         <div className={styles.formBlock}>
@@ -421,38 +548,57 @@ export default function GeneradorPage() {
             Abrir vista previa en nueva página
           </button>
         </div>
-        {pivotes.length >= 2 && (
-          <div className={styles.pivotTabs}>
+        <CaseGlobalSection caseContext={caseContext} styles={styles} />
+        {pivotes.length >= 1 && (
+          <div className={styles.pivotTabs} role="tablist" aria-label="Vista previa: pivotes y resumen ejecutivo">
             {pivotes.map((pivote, i) => (
               <button
                 key={i}
                 type="button"
+                role="tab"
+                aria-selected={activePreviewIndex === i}
                 className={`${styles.pivotTab} ${i === activePreviewIndex ? styles.pivotTabActive : ""}`}
                 onClick={() => setActivePreviewIndex(i)}
               >
                 {pivote.previewPageTitle || PIVOTE_NAMES[i] || `Pivote ${i + 1}`}
               </button>
             ))}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activePreviewIndex === pivotes.length}
+              className={`${styles.pivotTab} ${styles.pivotTabExecutive} ${activePreviewIndex === pivotes.length ? styles.pivotTabActive : ""}`}
+              onClick={() => setActivePreviewIndex(pivotes.length)}
+            >
+              Resumen ejecutivo
+            </button>
           </div>
         )}
         <div className={styles.dashboardBlock}>
-          {pivotes.length >= 1 && (() => {
-            const pivote = pivotes[activePreviewIndex] ?? pivotes[0];
-            return (
+          {pivotes.length >= 1 && activePreviewIndex < pivotes.length ? (
+            <>
+              <h2 className={styles.previewPageTitle}>
+                {(pivotes[activePreviewIndex] ?? pivotes[0]).previewPageTitle ||
+                  PIVOTE_NAMES[activePreviewIndex] ||
+                  `Pivote ${activePreviewIndex + 1}`}
+              </h2>
               <OKRDashboard
-                caseContext={caseContext}
-                objective={pivote.objective}
-                period={pivote.period}
-                strategicObjectives={pivote.strategicObjectives}
-                kr1={pivote.kr1}
-                kr2={pivote.kr2}
-                kr3={pivote.kr3}
-                kpis={pivote.kpis}
-                reasoning={pivote.reasoning}
-                pivotRelevance={pivote.pivotRelevance}
+                objective={pivotes[activePreviewIndex].objective}
+                period={pivotes[activePreviewIndex].period}
+                kr1={pivotes[activePreviewIndex].kr1}
+                kr2={pivotes[activePreviewIndex].kr2}
+                kr3={pivotes[activePreviewIndex].kr3}
+                kpis={pivotes[activePreviewIndex].kpis}
+                reasoning={pivotes[activePreviewIndex].reasoning}
+                pivotRelevance={pivotes[activePreviewIndex].pivotRelevance}
               />
-            );
-          })()}
+            </>
+          ) : pivotes.length >= 1 ? (
+            <>
+              <h2 className={styles.previewPageTitle}>Resumen ejecutivo</h2>
+              <ExecutiveSummaryBoard pivotes={pivotes} styles={styles} />
+            </>
+          ) : null}
         </div>
       </section>
     </div>

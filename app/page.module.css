@@ -48,6 +48,57 @@
   letter-spacing: -0.02em;
 }
 
+.formHint {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  margin: -0.35rem 0 1rem;
+  line-height: 1.45;
+}
+
+.execRecFormBlock {
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.execRecFormBlock:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.execRecFormRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: end;
+}
+
+.execRecCheck {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--font-size-small);
+  font-weight: 500;
+  color: var(--color-text);
+  cursor: pointer;
+  padding: 0.35rem 0;
+  margin-bottom: 0.5rem;
+}
+
+.execRecCheck input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .execRecFormRow {
+    grid-template-columns: 1fr;
+  }
+}
+
 .formBlock {
   margin-bottom: 1.75rem;
   padding-bottom: 1.75rem;
@@ -78,7 +129,8 @@
 
 .formGroup input[type="text"],
 .formGroup input[type="number"],
-.formGroup textarea {
+.formGroup textarea,
+.formGroup select {
   width: 100%;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--color-border);
@@ -87,8 +139,15 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+.formGroup select {
+  background: #fff;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
 .formGroup input:focus,
-.formGroup textarea:focus {
+.formGroup textarea:focus,
+.formGroup select:focus {
   outline: none;
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.2);
@@ -144,6 +203,15 @@
   color: var(--color-primary);
   font-weight: 600;
   border-bottom-color: var(--color-primary);
+}
+
+.pivotTabExecutive {
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.pivotTabExecutive.pivotTabActive {
+  color: var(--color-primary);
 }
 
 .pivotCountSelect {
@@ -235,6 +303,33 @@
   box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.2);
 }
 
+.kpiChartTypeLabel {
+  display: block;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.kpiChartTypeSelect {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-small);
+  background: #fff;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.kpiChartTypeSelect:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.2);
+}
+
 .kpiRow input {
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--color-border);
@@ -268,6 +363,60 @@
   --preview-status-red: #DC2626;
   --preview-status-yellow: #D97706;
   --preview-status-green: #059669;
+}
+
+.dashboardHero {
+  margin-bottom: 0.25rem;
+  padding: 0.35rem 0 0.5rem;
+  animation: dashboardHeroIn 0.75s ease-out both;
+}
+
+@keyframes dashboardHeroIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dashboardHeroTitle {
+  margin: 0;
+  text-align: center;
+  line-height: 1.22;
+}
+
+.dashboardHeroGradient {
+  font-size: clamp(1.65rem, 4.4vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  background: linear-gradient(118deg, #1e40af 0%, #4f46e5 40%, #0d9488 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 22px rgba(79, 70, 229, 0.2));
+}
+
+.dashboardHeroSep {
+  font-size: clamp(1rem, 2.4vw, 1.45rem);
+  font-weight: 500;
+  color: var(--preview-gray);
+}
+
+.dashboardHeroCompany {
+  font-size: clamp(1.1rem, 2.7vw, 1.7rem);
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: -0.025em;
+}
+
+.caseGlobalStack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
 }
 
 .previewHeader {
@@ -304,11 +453,13 @@
 }
 
 .previewPageTitle {
-  font-size: var(--font-size-title);
+  font-size: clamp(1.25rem, 2.4vw, 1.5rem);
   font-weight: 700;
   color: var(--color-primary);
-  margin-bottom: 1.25rem;
+  margin: 0 0 1rem;
   letter-spacing: -0.02em;
+  padding-bottom: 0.45rem;
+  border-bottom: 2px solid rgba(30, 64, 175, 0.14);
 }
 
 .previewSectionTitle {
@@ -529,16 +680,19 @@
   transition: width 0.35s ease-out;
 }
 
-.previewSection .progressBarStatusRed {
-  background: var(--preview-status-red);
+.previewSection .progressBarGlow.progressBarStatusRed {
+  background: linear-gradient(90deg, #7f1d1d 0%, #ef4444 45%, #dc2626 100%);
+  box-shadow: 0 0 14px rgba(220, 38, 38, 0.32);
 }
 
-.previewSection .progressBarStatusYellow {
-  background: var(--preview-status-yellow);
+.previewSection .progressBarGlow.progressBarStatusYellow {
+  background: linear-gradient(90deg, #92400e 0%, #f59e0b 48%, #d97706 100%);
+  box-shadow: 0 0 14px rgba(217, 119, 6, 0.3);
 }
 
-.previewSection .progressBarStatusGreen {
-  background: var(--preview-status-green);
+.previewSection .progressBarGlow.progressBarStatusGreen {
+  background: linear-gradient(90deg, #047857 0%, #34d399 50%, #059669 100%);
+  box-shadow: 0 0 16px rgba(5, 150, 105, 0.35);
 }
 
 .previewSection .progressPct {
@@ -652,28 +806,223 @@
   color: var(--color-text-muted);
 }
 
-.previewSection .miniChart {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 2rem;
+.previewSection .kpiChartWrap {
+  width: 100%;
+  height: 7.25rem;
+  min-height: 7.25rem;
   margin-top: 0.5rem;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--kpi-chart-primary) 8%, transparent) 0%,
+    rgba(255, 255, 255, 0.4) 100%
+  );
+  padding: 0.25rem 0.15rem 0;
+  overflow: hidden;
 }
 
-.previewSection .miniBar {
-  flex: 1;
-  min-width: 6px;
-  border-radius: 3px;
-  transition: height 0.2s ease;
-  opacity: 0.7;
+.previewSection .kpiValueFocusWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.75rem;
 }
 
-.previewSection .miniBar:nth-child(odd) {
-  background: var(--color-primary);
+.previewSection .kpiValueFocusInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  text-align: center;
+  max-width: 100%;
 }
 
-.previewSection .miniBar:nth-child(even) {
-  background: var(--color-primary-light);
+.previewSection .kpiValueFocusBig {
+  font-size: clamp(1.35rem, 3.2vw, 1.85rem);
+  font-weight: 800;
+  color: var(--kpi-chart-primary);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  word-break: break-word;
+}
+
+.previewSection .kpiValueFocusTrend {
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  line-height: 1.3;
+}
+
+.previewSection .kpiValueFocusHint {
+  font-size: var(--font-size-caption);
+  color: var(--color-text-muted);
+  line-height: 1.35;
+  max-width: 14rem;
+}
+
+/* Resumen ejecutivo (tab final) */
+.previewSection .execSummaryBoard {
+  min-width: 0;
+}
+
+.previewSection .execSummaryIntro {
+  font-size: var(--font-size-body);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  margin: 0 0 1.25rem;
+  max-width: 42rem;
+}
+
+.previewSection .execSummaryScroll {
+  overflow-x: auto;
+  margin: 0 -0.25rem;
+  padding: 0 0.25rem 0.5rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.previewSection .execSummaryColumns {
+  display: flex;
+  flex-direction: row;
+  gap: 0.85rem;
+  align-items: stretch;
+  min-width: min-content;
+}
+
+.previewSection .execSummaryColumn {
+  flex: 1 1 15rem;
+  min-width: 13.5rem;
+  max-width: 20rem;
+  border-radius: var(--radius);
+  border-top: 4px solid var(--color-primary);
+  padding: 0.85rem 0.75rem 1rem;
+  box-shadow: var(--shadow-card);
+}
+
+.previewSection .execSummaryColumnHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.previewSection .execSummaryEmoji {
+  font-size: 1.35rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.previewSection .execSummaryColumnTitles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.previewSection .execSummaryPnum {
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+  color: var(--color-text-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.previewSection .execSummaryPname {
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.previewSection .execSummaryCards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.previewSection .execRecCard {
+  background: #fff;
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.8rem;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  min-width: 0;
+}
+
+.previewSection .execRecCardTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.previewSection .execRecBadge {
+  display: inline-block;
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+
+.previewSection .execRecPrioAlta {
+  color: #b91c1c;
+  background: rgba(220, 38, 38, 0.12);
+}
+
+.previewSection .execRecPrioMedia {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.18);
+}
+
+.previewSection .execRecPrioBaja {
+  color: #4b5563;
+  background: rgba(107, 114, 128, 0.14);
+}
+
+.previewSection .execRecOkrTag {
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  color: var(--color-primary);
+  background: rgba(30, 64, 175, 0.08);
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-sm);
+}
+
+.previewSection .execRecTitle {
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.3;
+  margin: 0 0 0.35rem;
+  letter-spacing: -0.02em;
+}
+
+.previewSection .execRecDesc {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.previewSection .execRecStatus {
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  color: var(--preview-status-green);
+  margin: 0.5rem 0 0;
+  line-height: 1.35;
+}
+
+.previewSection .execRecEmpty {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.45;
+  font-style: italic;
 }
 
 .previewSection .cardReasoning {
@@ -709,5 +1058,9 @@
   }
   .caseContextGrid {
     grid-template-columns: 1fr;
+  }
+  .previewSection .execSummaryColumn {
+    min-width: 11.5rem;
+    max-width: none;
   }
 }

@@ -1,6 +1,6 @@
 # OKR Generator
 
-Aplicación Next.js para crear y previsualizar OKRs con **contexto del caso** (tomador/a de decisiones, tarea, entorno), **objetivos estratégicos** por pivote, **KPIs** con texto «qué objetivo o KR atiende», **razonamiento del OKR** y **relevancia de monitorear cada pivote**. Soporta 1–6 pivotes (por defecto 6, nombres fijos en `PIVOTE_NAMES`) y persistencia en sesión (`{ pivotes, caseContext }`).
+Aplicación Next.js para crear y previsualizar OKRs: **título del dashboard** («Dashboard de evolución digital — empresa»), **contexto global** (nombre de empresa, objetivos estratégicos del caso, tomador/a de decisiones, tarea, entorno), **KPIs** con vínculo a objetivos/KRs, **razonamiento del OKR** y **relevancia por pivote**. Los pivotes (1–6, nombres en `PIVOTE_NAMES`) comparten el bloque global encima de las pestañas. Persistencia: `{ pivotes, caseContext }` en `sessionStorage`.
 
 ## Setup
 
@@ -23,8 +23,8 @@ Abre [http://localhost:3000](http://localhost:3000).
 
 ## Funcionalidades
 
-- **Contexto del caso (una vez)**: tomador/a de decisiones, tarea y entorno.
-- **Formulario por pivote**: título de vista previa, objetivos estratégicos del caso, objetivo OKR del pivote, período, 3 resultados clave, 3 KPIs (título, valor, tendencia y vínculo con objetivos/KRs), razonamiento del OKR y relevancia de monitorear ese pivote.
+- **Contexto del caso (una vez)**: nombre de la empresa (subtítulo del dashboard), objetivos estratégicos generales, tomador/a de decisiones, tarea y entorno.
+- **Formulario por pivote**: título de vista previa, objetivo OKR del pivote, período, 3 resultados clave, 3 KPIs (título, valor, tendencia y vínculo con objetivos/KRs), razonamiento del OKR y relevancia de monitorear ese pivote.
 - **Múltiples pivotes (1–6)**: selector de cantidad y pestañas; por defecto 6 pivotes al iniciar sin datos guardados.
 - **Vista previa en vivo**: en `/generador` la vista previa se actualiza debajo del formulario; en `/` y `/preview` se muestra el dashboard completo (ambiente, objetivos, OKR, KRs, KPIs, razonamientos).
 - **Persistencia en sesión**: `sessionStorage` bajo la clave `okr-preview-data` con `{ pivotes, caseContext }`; se actualiza al editar en el generador (tras el primer render) y al abrir `/preview`.

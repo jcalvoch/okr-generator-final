@@ -1,7 +1,8 @@
 "use client";
 
 import styles from "./page.module.css";
-import { PLACEHOLDER_KPI_SERVES, normalizeCaseContext } from "./okrDefaults";
+import { PLACEHOLDER_KPI_SERVES, normalizeKpiChartType } from "./okrDefaults";
+import KpiChart from "./KpiChart";
 
 function progressPercent(actual, meta, inicio) {
   if (inicio === meta) return 0;
@@ -22,11 +23,11 @@ const kpiIcons = [
   <svg key="star" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
 ];
 
+const emptyKpi = { title: "", value: "", trend: "", servesObjective: "", chartType: "" };
+
 export default function OKRDashboard({
-  caseContext: caseContextProp,
   objective = "",
   period = "",
-  strategicObjectives = "",
   kr1 = { description: "", actual: 0, meta: 0, inicio: 0 },
   kr2 = { description: "", actual: 0, meta: 0, inicio: 0 },
   kr3 = { description: "", actual: 0, meta: 0, inicio: 0 },
@@ -34,7 +35,6 @@ export default function OKRDashboard({
   reasoning = "",
   pivotRelevance = "",
 }) {
-  const caseContext = normalizeCaseContext(caseContextProp);
   const kr1Progress = progressPercent(kr1.actual, kr1.meta, kr1.inicio);
   const kr2Progress = progressPercent(kr2.actual, kr2.meta, kr2.inicio);
   const kr3Progress = progressPercent(kr3.actual, kr3.meta, kr3.inicio);
@@ -42,35 +42,10 @@ export default function OKRDashboard({
   const kr2Status = progressStatus(kr2Progress);
   const kr3Status = progressStatus(kr3Progress);
 
-  const kpiList = (kpis.length ? kpis : [{ title: "", value: "", trend: "", servesObjective: "" }, { title: "", value: "", trend: "", servesObjective: "" }, { title: "", value: "", trend: "", servesObjective: "" }]).slice(0, 3);
+  const kpiList = (kpis.length ? kpis : [emptyKpi, emptyKpi, emptyKpi]).slice(0, 3);
 
   return (
     <div className={styles.dashboard}>
-      <div className={styles.cardCaseContext}>
-        <div className={styles.cardLabel}>Ambiente del problema</div>
-        <dl className={styles.caseContextGrid}>
-          <div>
-            <dt className={styles.caseContextTerm}>Tomador/a de decisiones</dt>
-            <dd className={styles.caseContextDef}>{caseContext.decisionMaker || "—"}</dd>
-          </div>
-          <div>
-            <dt className={styles.caseContextTerm}>Tarea</dt>
-            <dd className={styles.caseContextDef}>{caseContext.task || "—"}</dd>
-          </div>
-          <div>
-            <dt className={styles.caseContextTerm}>Entorno</dt>
-            <dd className={styles.caseContextDef}>{caseContext.environment || "—"}</dd>
-          </div>
-        </dl>
-      </div>
-
-      <div className={styles.cardStrategicObjectives}>
-        <div className={styles.cardLabel}>Objetivos del caso (estratégicos)</div>
-        <p className={styles.strategicObjectivesText}>
-          {strategicObjectives || "—"}
-        </p>
-      </div>
-
       <div className={styles.cardObjective}>
         <div className={styles.cardLabel}>
           <span className={styles.iconObjective} aria-hidden>
@@ -99,7 +74,7 @@ export default function OKRDashboard({
             <div className={styles.progressWrap}>
               <div className={styles.progressTrack}>
                 <div
-                  className={`${styles.progressBar} ${styles[`progressBarStatus${kr1Status.charAt(0).toUpperCase() + kr1Status.slice(1)}`]}`}
+                  className={`${styles.progressBar} ${styles.progressBarGlow} ${styles[`progressBarStatus${kr1Status.charAt(0).toUpperCase() + kr1Status.slice(1)}`]}`}
                   style={{ width: `${kr1Progress}%` }}
                 />
               </div>
@@ -121,7 +96,7 @@ export default function OKRDashboard({
             <div className={styles.progressWrap}>
               <div className={styles.progressTrack}>
                 <div
-                  className={`${styles.progressBar} ${styles[`progressBarStatus${kr2Status.charAt(0).toUpperCase() + kr2Status.slice(1)}`]}`}
+                  className={`${styles.progressBar} ${styles.progressBarGlow} ${styles[`progressBarStatus${kr2Status.charAt(0).toUpperCase() + kr2Status.slice(1)}`]}`}
                   style={{ width: `${kr2Progress}%` }}
                 />
               </div>
@@ -143,7 +118,7 @@ export default function OKRDashboard({
             <div className={styles.progressWrap}>
               <div className={styles.progressTrack}>
                 <div
-                  className={`${styles.progressBar} ${styles[`progressBarStatus${kr3Status.charAt(0).toUpperCase() + kr3Status.slice(1)}`]}`}
+                  className={`${styles.progressBar} ${styles.progressBarGlow} ${styles[`progressBarStatus${kr3Status.charAt(0).toUpperCase() + kr3Status.slice(1)}`]}`}
                   style={{ width: `${kr3Progress}%` }}
                 />
               </div>
@@ -170,6 +145,8 @@ export default function OKRDashboard({
           const trendDown = t.startsWith("↓");
           const trendClass = trendUp ? styles.kpiTrendPositive : trendDown ? styles.kpiTrendNegative : styles.kpiTrendNeutral;
           const serves = (kpi.servesObjective || "").trim();
+          const chartType = normalizeKpiChartType(kpi.chartType, i);
+          const seed = i * 23 + (kpi.title || "").length * 3 + (kpi.value || "").length;
           return (
             <div key={i} className={styles.cardKPI}>
               <span className={styles.kpiIcon} aria-hidden>{kpiIcons[i]}</span>
@@ -180,11 +157,13 @@ export default function OKRDashboard({
               </p>
               <p className={styles.kpiValue}>{kpi.value || "—"}</p>
               <p className={`${styles.kpiTrend} ${trendClass}`}>{kpi.trend || "—"}</p>
-              <div className={styles.miniChart}>
-                {[65, 80, 60, 90, 72, 85].map((h, j) => (
-                  <div key={j} className={styles.miniBar} style={{ height: `${h}%` }} />
-                ))}
-              </div>
+              <KpiChart
+                chartType={chartType}
+                seed={seed}
+                styles={styles}
+                value={kpi.value}
+                trend={kpi.trend}
+              />
             </div>
           );
         })}
