@@ -15,6 +15,14 @@ export const PLACEHOLDER_PIVOT_RELEVANCE =
 export const PLACEHOLDER_KPI_SERVES =
   "[Placeholder] Indica qué objetivo o resultado clave atiende este indicador.";
 
+/** Antepone [Placeholder] a textos de ejemplo que aún no lo tienen. */
+function ph(s) {
+  if (s == null || s === "") return s;
+  const str = String(s);
+  if (str.trimStart().startsWith("[Placeholder]")) return str;
+  return `[Placeholder] ${str}`;
+}
+
 export const defaultPreviewTitle = "Objetivo de Innovación Centrada con el Cliente";
 export const defaultObjective = "Integrar la co-creación con clientes como práctica estándar en todo el ciclo de vida de desarrollo de producto para el valor entregado";
 export const defaultPeriod = "2025 | Enero - Diciembre";
@@ -72,17 +80,23 @@ const defaultKrEmpty = { description: "", actual: 0, meta: 0, inicio: 0 };
 
 export function getDefaultPreviewData() {
   return {
-    previewPageTitle: defaultPreviewTitle,
-    objective: defaultObjective,
-    period: defaultPeriod,
+    previewPageTitle: ph(defaultPreviewTitle),
+    objective: ph(defaultObjective),
+    period: ph(defaultPeriod),
     // Copias para que cada pivote tenga su propio estado; no reutilizar defaultKR* por referencia.
-    kr1: { ...defaultKR1 },
-    kr2: { ...defaultKR2 },
-    kr3: { ...defaultKR3 },
-    kpis: defaultKPIs.map((k) => ({ ...k })),
-    reasoning: defaultReasoning,
-    strategicObjectives: PLACEHOLDER_STRATEGIC_OBJECTIVES,
-    pivotRelevance: PLACEHOLDER_PIVOT_RELEVANCE,
+    kr1: { ...defaultKR1, description: ph(defaultKR1.description) },
+    kr2: { ...defaultKR2, description: ph(defaultKR2.description) },
+    kr3: { ...defaultKR3, description: ph(defaultKR3.description) },
+    kpis: defaultKPIs.map((k) => ({
+      ...k,
+      title: ph(k.title),
+      value: ph(k.value),
+      trend: ph(k.trend),
+      servesObjective: ph(k.servesObjective),
+    })),
+    reasoning: ph(defaultReasoning),
+    strategicObjectives: ph(PLACEHOLDER_STRATEGIC_OBJECTIVES),
+    pivotRelevance: ph(PLACEHOLDER_PIVOT_RELEVANCE),
   };
 }
 
@@ -428,10 +442,22 @@ const DB_VERTRIEB_SIX_PIVOTES = [
 function shallowClonePivot(p) {
   return {
     ...p,
-    kr1: { ...p.kr1 },
-    kr2: { ...p.kr2 },
-    kr3: { ...p.kr3 },
-    kpis: p.kpis.map((k) => ({ ...k })),
+    // previewPageTitle suele ser el nombre fijo del pivote (PIVOTE_NAMES); no es texto de ejemplo.
+    objective: ph(p.objective),
+    period: ph(p.period),
+    kr1: { ...p.kr1, description: ph(p.kr1.description) },
+    kr2: { ...p.kr2, description: ph(p.kr2.description) },
+    kr3: { ...p.kr3, description: ph(p.kr3.description) },
+    kpis: p.kpis.map((k) => ({
+      ...k,
+      title: ph(k.title),
+      value: ph(k.value),
+      trend: ph(k.trend),
+      ...(Object.prototype.hasOwnProperty.call(k, "servesObjective")
+        ? { servesObjective: ph(k.servesObjective) }
+        : {}),
+    })),
+    reasoning: ph(p.reasoning),
   };
 }
 
