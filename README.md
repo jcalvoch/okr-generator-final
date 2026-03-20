@@ -1,6 +1,6 @@
 # OKR Generator
 
-Aplicación Next.js para crear y previsualizar OKRs: objetivo, resultados clave (hasta 3), KPIs y razonamiento. Soporta múltiples pivotes (1 a 6) con pestañas y persistencia en sesión.
+Aplicación Next.js para crear y previsualizar OKRs con **contexto del caso** (tomador/a de decisiones, tarea, entorno), **objetivos estratégicos** por pivote, **KPIs** con texto «qué objetivo o KR atiende», **razonamiento del OKR** y **relevancia de monitorear cada pivote**. Soporta 1–6 pivotes (por defecto 6, nombres fijos en `PIVOTE_NAMES`) y persistencia en sesión (`{ pivotes, caseContext }`).
 
 ## Setup
 
@@ -23,10 +23,11 @@ Abre [http://localhost:3000](http://localhost:3000).
 
 ## Funcionalidades
 
-- **Formulario por pivote**: para cada pivote se edita título de vista previa, objetivo, período, 3 resultados clave (descripción + Actual / Meta / Inicio), 3 KPIs (título, valor, tendencia) y un área de **Razonamiento** para la decisión del OKR.
-- **Múltiples pivotes (1–6)**: selector de cantidad de pivotes y pestañas para cambiar entre ellos en el generador y en la vista previa.
-- **Vista previa en vivo**: en `/generador` la vista previa se actualiza debajo del formulario; en `/` y `/preview` se muestra solo el dashboard (cards de objetivo, KRs con barras de progreso, KPIs y tarjeta de razonamiento).
-- **Persistencia en sesión**: los datos se guardan en `sessionStorage` al ir a `/preview` desde el generador y se rehidratan al cargar `/`, `/preview` o al volver al generador.
+- **Contexto del caso (una vez)**: tomador/a de decisiones, tarea y entorno.
+- **Formulario por pivote**: título de vista previa, objetivos estratégicos del caso, objetivo OKR del pivote, período, 3 resultados clave, 3 KPIs (título, valor, tendencia y vínculo con objetivos/KRs), razonamiento del OKR y relevancia de monitorear ese pivote.
+- **Múltiples pivotes (1–6)**: selector de cantidad y pestañas; por defecto 6 pivotes al iniciar sin datos guardados.
+- **Vista previa en vivo**: en `/generador` la vista previa se actualiza debajo del formulario; en `/` y `/preview` se muestra el dashboard completo (ambiente, objetivos, OKR, KRs, KPIs, razonamientos).
+- **Persistencia en sesión**: `sessionStorage` bajo la clave `okr-preview-data` con `{ pivotes, caseContext }`; se actualiza al editar en el generador (tras el primer render) y al abrir `/preview`.
 - **Navegación**: desde `/preview` el enlace «Ir al generador» lleva a `/generador`; desde `/generador` el botón «Abrir vista previa en nueva página» guarda y navega a `/preview`.
 
 Sin dependencias extra más allá del stack por defecto de Next.js.

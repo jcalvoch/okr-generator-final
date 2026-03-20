@@ -3,25 +3,17 @@
 import { useState, useEffect } from "react";
 import styles from "./page.module.css";
 import PreviewView from "./PreviewView";
-import { getDefaultPreviewData, getDefaultPivotes, PIVOTE_NAMES } from "./okrDefaults";
+import {
+  getDefaultPivotes,
+  normalizePivot,
+  normalizeCaseContext,
+} from "./okrDefaults";
 
 const STORAGE_KEY = "okr-preview-data";
-const defaultKr3 = { description: "", actual: 0, meta: 0, inicio: 0 };
-
-function normalizePivot(p) {
-  return {
-    ...getDefaultPreviewData(),
-    ...p,
-    kr1: p.kr1 ?? { description: "", actual: 0, meta: 0, inicio: 0 },
-    kr2: p.kr2 ?? { description: "", actual: 0, meta: 0, inicio: 0 },
-    kr3: p.kr3 ?? defaultKr3,
-    kpis: Array.isArray(p.kpis) ? p.kpis : [],
-    reasoning: p.reasoning ?? "",
-  };
-}
 
 export default function Home() {
-  const [pivotes, setPivotes] = useState(() => getDefaultPivotes(4));
+  const [pivotes, setPivotes] = useState(() => getDefaultPivotes(6).map(normalizePivot));
+  const [caseContext, setCaseContext] = useState(() => normalizeCaseContext(undefined));
   const [activeTabIndex, setActiveTabIndex] = useState(0);
 
   useEffect(() => {
@@ -34,14 +26,17 @@ export default function Home() {
         ? data.pivotes.map(normalizePivot)
         : [normalizePivot(data)];
       setPivotes(list);
+      setCaseContext(normalizeCaseContext(data.caseContext));
     } catch (_) {
-      setPivotes(getDefaultPivotes(4));
+      setPivotes(getDefaultPivotes(6).map(normalizePivot));
+      setCaseContext(normalizeCaseContext(undefined));
     }
   }, []);
 
   return (
     <PreviewView
       pivotes={pivotes}
+      caseContext={caseContext}
       activeTabIndex={activeTabIndex}
       setActiveTabIndex={setActiveTabIndex}
       showBackToGenerator={false}

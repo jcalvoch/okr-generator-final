@@ -40,6 +40,14 @@
   letter-spacing: -0.02em;
 }
 
+.formSubsectionTitle {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 0.75rem;
+  letter-spacing: -0.02em;
+}
+
 .formBlock {
   margin-bottom: 1.75rem;
   padding-bottom: 1.75rem;
@@ -197,11 +205,34 @@
   margin-bottom: 0.5rem;
 }
 
+.kpiFormBlock {
+  margin-bottom: 0.75rem;
+}
+
+.kpiFormBlock:last-child {
+  margin-bottom: 0;
+}
+
 .kpiRow {
   display: grid;
   grid-template-columns: 2fr 1fr 1.5fr;
   gap: 0.5rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.kpiServesInput {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-small);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.kpiServesInput:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.2);
 }
 
 .kpiRow input {
@@ -317,7 +348,10 @@
 .previewSection .cardObjective,
 .previewSection .cardKR,
 .previewSection .cardKPI,
-.previewSection .cardReasoning {
+.previewSection .cardReasoning,
+.previewSection .cardCaseContext,
+.previewSection .cardStrategicObjectives,
+.previewSection .cardPivotRelevance {
   background: #fff;
   border-radius: var(--radius);
   padding: 1.25rem;
@@ -329,8 +363,74 @@
 .previewSection .cardObjective:hover,
 .previewSection .cardKR:hover,
 .previewSection .cardKPI:hover,
-.previewSection .cardReasoning:hover {
+.previewSection .cardReasoning:hover,
+.previewSection .cardCaseContext:hover,
+.previewSection .cardStrategicObjectives:hover,
+.previewSection .cardPivotRelevance:hover {
   box-shadow: var(--shadow-card-hover);
+}
+
+.previewSection .cardCaseContext {
+  border-left: 4px solid #64748b;
+  background: linear-gradient(135deg, rgba(100, 116, 139, 0.06) 0%, #fff 100%);
+}
+
+.previewSection .cardStrategicObjectives {
+  border-left: 4px solid #0d9488;
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.06) 0%, #fff 100%);
+}
+
+.previewSection .cardPivotRelevance {
+  border-left: 4px solid #7c3aed;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.06) 0%, #fff 100%);
+}
+
+.caseContextGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1rem 1.25rem;
+  margin: 0;
+}
+
+.caseContextTerm {
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  color: var(--preview-gray);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 0.35rem;
+}
+
+.caseContextDef {
+  font-size: var(--font-size-body);
+  color: var(--color-text);
+  line-height: 1.5;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.strategicObjectivesText {
+  font-size: var(--font-size-body);
+  color: var(--color-text);
+  line-height: 1.55;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.previewSection .kpiServesLine {
+  font-size: var(--font-size-caption);
+  color: var(--preview-gray);
+  line-height: 1.4;
+  margin: 0 0 0.5rem;
+}
+
+.previewSection .kpiServesLabel {
+  font-weight: 600;
+  color: var(--color-text-muted);
 }
 
 .previewSection .cardObjective {
@@ -605,6 +705,9 @@
     grid-template-columns: 1fr;
   }
   .previewSection .kpiCards {
+    grid-template-columns: 1fr;
+  }
+  .caseContextGrid {
     grid-template-columns: 1fr;
   }
 }

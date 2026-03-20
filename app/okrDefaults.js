@@ -1,3 +1,20 @@
+export const PLACEHOLDER_CASE_CONTEXT = {
+  decisionMaker:
+    "[Placeholder] Tomador/a de decisiones: ej. director/a de transformación digital o comité ejecutivo.",
+  task: "[Placeholder] Tarea central del caso: ej. priorizar iniciativas y medir avance en la evolución digital.",
+  environment:
+    "[Placeholder] Entorno: ej. organización regulada, múltiples canales, presión por time-to-market y datos.",
+};
+
+export const PLACEHOLDER_STRATEGIC_OBJECTIVES =
+  "[Placeholder] Objetivos estratégicos del caso (más amplios que el OKR de este pivote). Sustituir según el trabajo.";
+
+export const PLACEHOLDER_PIVOT_RELEVANCE =
+  "[Placeholder] En este caso, esta dimensión del marco importa porque… (sustituir según el trabajo).";
+
+export const PLACEHOLDER_KPI_SERVES =
+  "[Placeholder] Indica qué objetivo o resultado clave atiende este indicador.";
+
 export const defaultPreviewTitle = "Objetivo de Innovación Centrada con el Cliente";
 export const defaultObjective = "Integrar la co-creación con clientes como práctica estándar en todo el ciclo de vida de desarrollo de producto para el valor entregado";
 export const defaultPeriod = "2025 | Enero - Diciembre";
@@ -28,24 +45,97 @@ export const PIVOTE_NAMES = [
   "Ecosistemas Colaborativos",
 ];
 export const defaultKPIs = [
-  { title: "Porcentaje de nuevas iniciativas que incluyen involucramiento del cliente", value: "60%", trend: "↑ +5% vs mes anterior" },
-  { title: "Tiempo promedio desde insight → requisito documentado", value: "35 días", trend: "↑ +12% vs mes anterior" },
-  { title: "Net Promoter Score (NPS) en productos nuevos", value: "6.5/8", trend: "↑ +0.3 vs mes anterior" },
+  {
+    title: "Porcentaje de nuevas iniciativas que incluyen involucramiento del cliente",
+    value: "60%",
+    trend: "↑ +5% vs mes anterior",
+    servesObjective: "[Placeholder] Apoya el seguimiento del avance hacia los resultados clave vinculados a co-creación.",
+  },
+  {
+    title: "Tiempo promedio desde insight → requisito documentado",
+    value: "35 días",
+    trend: "↑ +12% vs mes anterior",
+    servesObjective: "[Placeholder] Operacionaliza el KR2 al reflejar velocidad de cierre insight–requisito.",
+  },
+  {
+    title: "Net Promoter Score (NPS) en productos nuevos",
+    value: "6.5/8",
+    trend: "↑ +0.3 vs mes anterior",
+    servesObjective: "[Placeholder] Indicador de resultado percibido alineado con el valor entregado al cliente.",
+  },
 ];
 export const defaultReasoning = `KR1: Durante la co-creación con el cliente es de vital importancia conocer cuáles son las partes en los procesos u operaciones de nuestros clientes donde podríamos aliviar esos problemas a través de productos. Estos puntos de dolor identificados tienen que ser accionables y relevantes para las capacidades de Huawei, por lo que es importante especificar que estos tienen que llevar a la creación de un requisito de producto.
 
 KR2: Para una verdadera co-creación, el cliente no solamente requiere establecer puntos de dolor, sino que el cliente también necesita confirmar que el método para aliviar estos a través de un producto vaya a ser efectivo por lo que se mide la capacidad de obtener retroalimentación del cliente durante la fase de diseño y luego al momento de lanzar un prototipo.`;
+
+const defaultKrEmpty = { description: "", actual: 0, meta: 0, inicio: 0 };
 
 export function getDefaultPreviewData() {
   return {
     previewPageTitle: defaultPreviewTitle,
     objective: defaultObjective,
     period: defaultPeriod,
-    kr1: defaultKR1,
-    kr2: defaultKR2,
-    kr3: defaultKR3,
-    kpis: defaultKPIs,
+    // Copias para que cada pivote tenga su propio estado; no reutilizar defaultKR* por referencia.
+    kr1: { ...defaultKR1 },
+    kr2: { ...defaultKR2 },
+    kr3: { ...defaultKR3 },
+    kpis: defaultKPIs.map((k) => ({ ...k })),
     reasoning: defaultReasoning,
+    strategicObjectives: PLACEHOLDER_STRATEGIC_OBJECTIVES,
+    pivotRelevance: PLACEHOLDER_PIVOT_RELEVANCE,
+  };
+}
+
+function normalizeKpi(k) {
+  return {
+    title: k?.title ?? "",
+    value: k?.value ?? "",
+    trend: k?.trend ?? "",
+    servesObjective: k?.servesObjective ?? "",
+  };
+}
+
+function padKpisToThree(kpis) {
+  const list = Array.isArray(kpis) ? kpis.map(normalizeKpi) : [];
+  while (list.length < 3) {
+    list.push(normalizeKpi({}));
+  }
+  return list.slice(0, 3);
+}
+
+/** Fusiona un pivote guardado con defaults y normaliza KPIs (3 entradas con servesObjective). */
+export function normalizePivot(p) {
+  const base = getDefaultPreviewData();
+  const merged = { ...base, ...p };
+  const raw = p && typeof p === "object" ? p : {};
+  const strategicObjectives = Object.prototype.hasOwnProperty.call(raw, "strategicObjectives")
+    ? merged.strategicObjectives
+    : PLACEHOLDER_STRATEGIC_OBJECTIVES;
+  const pivotRelevance = Object.prototype.hasOwnProperty.call(raw, "pivotRelevance")
+    ? merged.pivotRelevance
+    : PLACEHOLDER_PIVOT_RELEVANCE;
+
+  return {
+    ...merged,
+    kr1: { ...(merged.kr1 ?? defaultKrEmpty) },
+    kr2: { ...(merged.kr2 ?? defaultKrEmpty) },
+    kr3: { ...(merged.kr3 ?? defaultKrEmpty) },
+    kpis: padKpisToThree(merged.kpis),
+    reasoning: merged.reasoning ?? "",
+    strategicObjectives,
+    pivotRelevance,
+  };
+}
+
+export function normalizeCaseContext(cc) {
+  const d = PLACEHOLDER_CASE_CONTEXT;
+  if (!cc || typeof cc !== "object") {
+    return { ...d };
+  }
+  return {
+    decisionMaker: cc.decisionMaker ?? d.decisionMaker,
+    task: cc.task ?? d.task,
+    environment: cc.environment ?? d.environment,
   };
 }
 
@@ -262,16 +352,98 @@ const DB_VERTRIEB_PIVOTES = [
   },
 ];
 
+/** Los 4 casos DB + 2 pivotes del mismo relato (PIVOTE_NAMES[4] y [5]). Así getDefaultPivotes(6) no repite la plantilla genérica Huawei. */
+const DB_VERTRIEB_SIX_PIVOTES = [
+  ...DB_VERTRIEB_PIVOTES,
+  {
+    previewPageTitle: PIVOTE_NAMES[4],
+    objective:
+      "Gobernar y explotar datos como activo compartido: calidad, acceso controlado y uso analítico al servicio de la experiencia omni-channel y la decisión en negocio",
+    period: defaultPeriodDB,
+    kr1: {
+      description:
+        "Pasar de 12 a 40 dominios de datos críticos con dueño de datos, catálogo y políticas de acceso publicadas en el data governance hub para diciembre 2025",
+      actual: 22,
+      meta: 40,
+      inicio: 12,
+    },
+    kr2: {
+      description:
+        "Reducir el tiempo medio desde solicitud de datos analíticos por negocio hasta entrega o self-service habilitado de 18 días a 7 días para fin de año",
+      actual: 11,
+      meta: 7,
+      inicio: 18,
+    },
+    kr3: {
+      description:
+        "Alcanzar que el 90% de iniciativas canal-spanning tengan indicadores alimentados desde fuentes gobernadas (linaje documentado) para diciembre 2025",
+      actual: 58,
+      meta: 90,
+      inicio: 30,
+    },
+    kpis: [
+      { title: "Dominios con gobierno publicado (catálogo + dueño)", value: "22", trend: "↑ +4 vs trimestre anterior" },
+      { title: "Tiempo medio solicitud datos → self-service o entrega", value: "11 días", trend: "↓ -3 días vs mes anterior" },
+      { title: "Iniciativas con KPIs desde fuentes gobernadas", value: "58%", trend: "↑ +9% vs trimestre anterior" },
+    ],
+    reasoning:
+      "Sin datos confiables y accesibles, omni-channel y priorización conjunta se frenan. El KR1 formaliza gobierno donde antes había silos: dueños, catálogo y acceso explícito. El KR2 ataca la fricción operativa que percibe negocio al pedir analítica. El KR3 conecta datos con la misma narrativa de iniciativas cross-canal del pivote de alineamiento: lo que se mide en cliente debe venir de fuentes acordadas, no de hojas paralelas.",
+  },
+  {
+    previewPageTitle: PIVOTE_NAMES[5],
+    objective:
+      "Orquestar un ecosistema de partners y APIs que acelere capacidades digitales (pagos, identidad, contenido) sin fragmentar la experiencia ni la arquitectura",
+    period: defaultPeriodDB,
+    kr1: {
+      description:
+        "Integrar al menos 8 servicios relevantes del ecosistema (fintechs, CRM, contenido) vía API management con contratos y monitoreo unificado para diciembre 2025",
+      actual: 4,
+      meta: 8,
+      inicio: 1,
+    },
+    kr2: {
+      description:
+        "Reducir incidentes críticos atribuibles a integraciones externas de 14 a 6 por trimestre para fin de año mediante runbooks y SLAs con partners",
+      actual: 9,
+      meta: 6,
+      inicio: 14,
+    },
+    kr3: {
+      description:
+        "Lograr que el 100% de nuevas integraciones externas pasen por el comité de arquitectura de ecosistema con evaluación de riesgo y dependencias para diciembre 2025",
+      actual: 72,
+      meta: 100,
+      inicio: 40,
+    },
+    kpis: [
+      { title: "Servicios de ecosistema integrados con contrato y monitoreo", value: "4", trend: "↑ +1 vs trimestre anterior" },
+      { title: "Incidentes críticos por integraciones externas (trimestre)", value: "9", trend: "↓ en curso" },
+      { title: "Nuevas integraciones revisadas por comité de arquitectura", value: "72%", trend: "↑ +11% vs trimestre anterior" },
+    ],
+    reasoning:
+      "El ecosistema amplía capacidades más rápido que construir todo in-house, pero introduce dependencias y riesgo operativo. El KR1 mide adopción controlada (APIs gobernadas), no solo ‘conectar algo’. El KR2 refleja estabilidad percibida por negocio y cliente. El KR3 evita que cada unidad cierre acuerdos técnicos fuera de arquitectura y seguridad, alineado con alineamiento estratégico y agilidad de entrega.",
+  },
+];
+
+function shallowClonePivot(p) {
+  return {
+    ...p,
+    kr1: { ...p.kr1 },
+    kr2: { ...p.kr2 },
+    kr3: { ...p.kr3 },
+    kpis: p.kpis.map((k) => ({ ...k })),
+  };
+}
+
 export function getDefaultPivotes(count) {
-  if (count === 4) {
-    return DB_VERTRIEB_PIVOTES.map((p) => ({ ...p }));
-  }
   if (count === 3) {
-    return RAPS_PIVOTES.map((p) => ({ ...p }));
+    return RAPS_PIVOTES.map((p) => shallowClonePivot(p));
   }
-  const names = PIVOTE_NAMES;
-  return Array.from({ length: count }, (_, i) => ({
-    ...getDefaultPreviewData(),
-    previewPageTitle: names[i] != null ? names[i] : `Pivote ${i + 1}`,
-  }));
+  if (count === 4) {
+    return DB_VERTRIEB_PIVOTES.map((p) => shallowClonePivot(p));
+  }
+  if (count >= 1 && count <= 6) {
+    return DB_VERTRIEB_SIX_PIVOTES.slice(0, count).map((p) => shallowClonePivot(p));
+  }
+  return DB_VERTRIEB_SIX_PIVOTES.map((p) => shallowClonePivot(p));
 }

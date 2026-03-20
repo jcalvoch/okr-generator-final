@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import styles from "../page.module.css";
 import OKRDashboard from "../OKRDashboard";
@@ -8,28 +8,21 @@ import {
   getDefaultPreviewData,
   getDefaultPivotes,
   PIVOTE_NAMES,
+  normalizePivot,
+  normalizeCaseContext,
 } from "../okrDefaults";
 
 const STORAGE_KEY = "okr-preview-data";
 const MAX_PIVOTES = 6;
-const defaultKr3 = { description: "", actual: 0, meta: 0, inicio: 0 };
-
-function normalizePivot(p) {
-  return {
-    ...getDefaultPreviewData(),
-    ...p,
-    kr1: p.kr1 ?? { description: "", actual: 0, meta: 0, inicio: 0 },
-    kr2: p.kr2 ?? { description: "", actual: 0, meta: 0, inicio: 0 },
-    kr3: p.kr3 ?? defaultKr3,
-    kpis: Array.isArray(p.kpis) ? p.kpis : [],
-    reasoning: p.reasoning ?? "",
-  };
-}
 
 export default function GeneradorPage() {
   const router = useRouter();
-  const [numPivotes, setNumPivotesState] = useState(4);
-  const [pivotes, setPivotes] = useState(() => getDefaultPivotes(4));
+  const [numPivotes, setNumPivotesState] = useState(6);
+  const [pivotes, setPivotes] = useState(() =>
+    getDefaultPivotes(6).map((row) => normalizePivot(row)),
+  );
+  const [caseContext, setCaseContext] = useState(() => normalizeCaseContext(undefined));
+  const skipFirstPersist = useRef(true);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -44,10 +37,25 @@ export default function GeneradorPage() {
         setNumPivotesState(list.length);
         setPivotes(list);
       }
+      setCaseContext(normalizeCaseContext(data.caseContext));
     } catch (_) {
       /* keep default state */
     }
   }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (skipFirstPersist.current) {
+      skipFirstPersist.current = false;
+      return;
+    }
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ pivotes, caseContext }));
+    } catch (_) {
+      /* ignore quota */
+    }
+  }, [pivotes, caseContext]);
+
   const [activePivotIndex, setActivePivotIndex] = useState(0);
   const [activePreviewIndex, setActivePreviewIndex] = useState(0);
 
@@ -59,10 +67,12 @@ export default function GeneradorPage() {
         const toAdd = count - prev.length;
         return [
           ...prev,
-          ...Array.from({ length: toAdd }, (_, j) => ({
-            ...getDefaultPreviewData(),
-            previewPageTitle: PIVOTE_NAMES[prev.length + j] ?? `Pivote ${prev.length + j + 1}`,
-          })),
+          ...Array.from({ length: toAdd }, (_, j) =>
+            normalizePivot({
+              ...getDefaultPreviewData(),
+              previewPageTitle: PIVOTE_NAMES[prev.length + j] ?? `Pivote ${prev.length + j + 1}`,
+            }),
+          ),
         ];
       }
       if (count < prev.length) return prev.slice(0, count);
@@ -74,9 +84,13 @@ export default function GeneradorPage() {
 
   const openPreviewPage = () => {
     if (typeof window !== "undefined") {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ pivotes }));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ pivotes, caseContext }));
       router.push("/preview");
     }
+  };
+
+  const updateCaseContext = (field, value) => {
+    setCaseContext((prev) => ({ ...prev, [field]: value }));
   };
 
   const p = pivotes[activePivotIndex];
@@ -116,11 +130,48 @@ export default function GeneradorPage() {
     <div className={styles.wrapper}>
       <header className={styles.header}>
         <h1>Generador de OKR</h1>
-        <p>Completa tu objetivo, resultados clave, KPIs y razonamiento por pivote. La vista previa se actualiza abajo.</p>
+        <p>
+          Contexto del caso, objetivos, KPIs vinculados a objetivos/KRs y razonamiento por pivote. La vista previa
+          se actualiza abajo.
+        </p>
       </header>
 
       <section className={styles.formSection}>
         <h2>Datos</h2>
+
+        <div className={styles.formBlock}>
+          <h3 className={styles.formSubsectionTitle}>Contexto del caso (una vez)</h3>
+          <div className={styles.formGroup}>
+            <label htmlFor="decisionMaker">Tomador/a de decisiones</label>
+            <textarea
+              id="decisionMaker"
+              value={caseContext.decisionMaker}
+              onChange={(e) => updateCaseContext("decisionMaker", e.target.value)}
+              rows={2}
+              placeholder="Quién decide o patrocina la transformación"
+            />
+          </div>
+          <div className={styles.formGroup}>
+            <label htmlFor="task">Tarea</label>
+            <textarea
+              id="task"
+              value={caseContext.task}
+              onChange={(e) => updateCaseContext("task", e.target.value)}
+              rows={2}
+              placeholder="Qué debe lograr la organización en este problema"
+            />
+          </div>
+          <div className={styles.formGroup}>
+            <label htmlFor="environment">Entorno</label>
+            <textarea
+              id="environment"
+              value={caseContext.environment}
+              onChange={(e) => updateCaseContext("environment", e.target.value)}
+              rows={2}
+              placeholder="Restricciones, mercado, canales, madurez digital…"
+            />
+          </div>
+        </div>
 
         <div className={styles.pivotCountSelect}>
           <label htmlFor="numPivotes">Número de pivotes (1 a 6)</label>
@@ -162,7 +213,17 @@ export default function GeneradorPage() {
             />
           </div>
           <div className={styles.formGroup}>
-            <label htmlFor="objective">Objetivo</label>
+            <label htmlFor="strategicObjectives">Objetivos del caso (estratégicos)</label>
+            <textarea
+              id="strategicObjectives"
+              value={p.strategicObjectives}
+              onChange={(e) => updatePivot("strategicObjectives", e.target.value)}
+              rows={3}
+              placeholder="Objetivos más amplios que el OKR de este pivote"
+            />
+          </div>
+          <div className={styles.formGroup}>
+            <label htmlFor="objective">Objetivo OKR (este pivote)</label>
             <input
               id="objective"
               type="text"
@@ -291,28 +352,38 @@ export default function GeneradorPage() {
           <div className={styles.kpiForm}>
             <label id="kpi-label">KPIs (3)</label>
             {[0, 1, 2].map((i) => (
-              <div key={i} className={styles.kpiRow}>
+              <div key={i} className={styles.kpiFormBlock}>
+                <div className={styles.kpiRow}>
+                  <input
+                    type="text"
+                    aria-labelledby="kpi-label"
+                    aria-label={`KPI ${i + 1} título`}
+                    value={p.kpis[i]?.title ?? ""}
+                    onChange={(e) => updatePivotKpi(i, "title", e.target.value)}
+                    placeholder="Título del KPI"
+                  />
+                  <input
+                    type="text"
+                    aria-label={`KPI ${i + 1} valor`}
+                    value={p.kpis[i]?.value ?? ""}
+                    onChange={(e) => updatePivotKpi(i, "value", e.target.value)}
+                    placeholder="Valor"
+                  />
+                  <input
+                    type="text"
+                    aria-label={`KPI ${i + 1} tendencia`}
+                    value={p.kpis[i]?.trend ?? ""}
+                    onChange={(e) => updatePivotKpi(i, "trend", e.target.value)}
+                    placeholder="Tendencia (ej. ↑ +12%)"
+                  />
+                </div>
                 <input
                   type="text"
-                  aria-labelledby="kpi-label"
-                  aria-label={`KPI ${i + 1} título`}
-                  value={p.kpis[i].title}
-                  onChange={(e) => updatePivotKpi(i, "title", e.target.value)}
-                  placeholder="Título del KPI"
-                />
-                <input
-                  type="text"
-                  aria-label={`KPI ${i + 1} valor`}
-                  value={p.kpis[i].value}
-                  onChange={(e) => updatePivotKpi(i, "value", e.target.value)}
-                  placeholder="Valor"
-                />
-                <input
-                  type="text"
-                  aria-label={`KPI ${i + 1} tendencia`}
-                  value={p.kpis[i].trend}
-                  onChange={(e) => updatePivotKpi(i, "trend", e.target.value)}
-                  placeholder="Tendencia (ej. ↑ +12%)"
+                  className={styles.kpiServesInput}
+                  aria-label={`KPI ${i + 1} qué objetivo o KR atiende`}
+                  value={p.kpis[i]?.servesObjective ?? ""}
+                  onChange={(e) => updatePivotKpi(i, "servesObjective", e.target.value)}
+                  placeholder="Qué objetivo o resultado clave atiende este indicador"
                 />
               </div>
             ))}
@@ -328,6 +399,16 @@ export default function GeneradorPage() {
               onChange={(e) => updatePivot("reasoning", e.target.value)}
               placeholder="Explica el razonamiento detrás de este OKR..."
               rows={4}
+            />
+          </div>
+          <div className={styles.formGroup}>
+            <label htmlFor="pivotRelevance">Relevancia de monitorear este pivote</label>
+            <textarea
+              id="pivotRelevance"
+              value={p.pivotRelevance}
+              onChange={(e) => updatePivot("pivotRelevance", e.target.value)}
+              rows={3}
+              placeholder="Por qué esta dimensión del marco importa en este caso"
             />
           </div>
         </div>
@@ -359,13 +440,16 @@ export default function GeneradorPage() {
             const pivote = pivotes[activePreviewIndex] ?? pivotes[0];
             return (
               <OKRDashboard
+                caseContext={caseContext}
                 objective={pivote.objective}
                 period={pivote.period}
+                strategicObjectives={pivote.strategicObjectives}
                 kr1={pivote.kr1}
                 kr2={pivote.kr2}
                 kr3={pivote.kr3}
                 kpis={pivote.kpis}
                 reasoning={pivote.reasoning}
+                pivotRelevance={pivote.pivotRelevance}
               />
             );
           })()}

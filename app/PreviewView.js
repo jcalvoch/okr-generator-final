@@ -4,7 +4,14 @@ import Link from "next/link";
 import OKRDashboard from "./OKRDashboard";
 import { PIVOTE_NAMES } from "./okrDefaults";
 
-export default function PreviewView({ pivotes, activeTabIndex, setActiveTabIndex, showBackToGenerator, styles }) {
+export default function PreviewView({
+  pivotes,
+  caseContext,
+  activeTabIndex,
+  setActiveTabIndex,
+  showBackToGenerator,
+  styles,
+}) {
   const pivote = pivotes[activeTabIndex] ?? pivotes[0];
   const showTabs = pivotes.length >= 2;
 
@@ -30,13 +37,16 @@ export default function PreviewView({ pivotes, activeTabIndex, setActiveTabIndex
                 {pivote.previewPageTitle || PIVOTE_NAMES[activeTabIndex] || `Pivote ${activeTabIndex + 1}`}
               </h1>
               <OKRDashboard
+                caseContext={caseContext}
                 objective={pivote.objective}
                 period={pivote.period}
+                strategicObjectives={pivote.strategicObjectives}
                 kr1={pivote.kr1}
                 kr2={pivote.kr2}
                 kr3={pivote.kr3}
                 kpis={pivote.kpis}
                 reasoning={pivote.reasoning}
+                pivotRelevance={pivote.pivotRelevance}
               />
             </div>
           </>
@@ -47,13 +57,16 @@ export default function PreviewView({ pivotes, activeTabIndex, setActiveTabIndex
             </h1>
             <div className={styles.dashboardBlock}>
               <OKRDashboard
+                caseContext={caseContext}
                 objective={pivote?.objective}
                 period={pivote?.period}
+                strategicObjectives={pivote?.strategicObjectives}
                 kr1={pivote?.kr1}
                 kr2={pivote?.kr2}
                 kr3={pivote?.kr3}
                 kpis={pivote?.kpis}
                 reasoning={pivote?.reasoning}
+                pivotRelevance={pivote?.pivotRelevance}
               />
             </div>
           </>

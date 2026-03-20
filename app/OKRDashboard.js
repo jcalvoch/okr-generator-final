@@ -1,6 +1,7 @@
 "use client";
 
 import styles from "./page.module.css";
+import { PLACEHOLDER_KPI_SERVES, normalizeCaseContext } from "./okrDefaults";
 
 function progressPercent(actual, meta, inicio) {
   if (inicio === meta) return 0;
@@ -22,14 +23,18 @@ const kpiIcons = [
 ];
 
 export default function OKRDashboard({
+  caseContext: caseContextProp,
   objective = "",
   period = "",
+  strategicObjectives = "",
   kr1 = { description: "", actual: 0, meta: 0, inicio: 0 },
   kr2 = { description: "", actual: 0, meta: 0, inicio: 0 },
   kr3 = { description: "", actual: 0, meta: 0, inicio: 0 },
   kpis = [],
   reasoning = "",
+  pivotRelevance = "",
 }) {
+  const caseContext = normalizeCaseContext(caseContextProp);
   const kr1Progress = progressPercent(kr1.actual, kr1.meta, kr1.inicio);
   const kr2Progress = progressPercent(kr2.actual, kr2.meta, kr2.inicio);
   const kr3Progress = progressPercent(kr3.actual, kr3.meta, kr3.inicio);
@@ -37,14 +42,41 @@ export default function OKRDashboard({
   const kr2Status = progressStatus(kr2Progress);
   const kr3Status = progressStatus(kr3Progress);
 
+  const kpiList = (kpis.length ? kpis : [{ title: "", value: "", trend: "", servesObjective: "" }, { title: "", value: "", trend: "", servesObjective: "" }, { title: "", value: "", trend: "", servesObjective: "" }]).slice(0, 3);
+
   return (
     <div className={styles.dashboard}>
+      <div className={styles.cardCaseContext}>
+        <div className={styles.cardLabel}>Ambiente del problema</div>
+        <dl className={styles.caseContextGrid}>
+          <div>
+            <dt className={styles.caseContextTerm}>Tomador/a de decisiones</dt>
+            <dd className={styles.caseContextDef}>{caseContext.decisionMaker || "—"}</dd>
+          </div>
+          <div>
+            <dt className={styles.caseContextTerm}>Tarea</dt>
+            <dd className={styles.caseContextDef}>{caseContext.task || "—"}</dd>
+          </div>
+          <div>
+            <dt className={styles.caseContextTerm}>Entorno</dt>
+            <dd className={styles.caseContextDef}>{caseContext.environment || "—"}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div className={styles.cardStrategicObjectives}>
+        <div className={styles.cardLabel}>Objetivos del caso (estratégicos)</div>
+        <p className={styles.strategicObjectivesText}>
+          {strategicObjectives || "—"}
+        </p>
+      </div>
+
       <div className={styles.cardObjective}>
         <div className={styles.cardLabel}>
           <span className={styles.iconObjective} aria-hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
           </span>
-          OBJETIVO
+          OBJETIVO OKR (este pivote)
         </div>
         <p className={styles.objectiveText}>{objective || "—"}</p>
         <p className={styles.period}>
@@ -132,15 +164,20 @@ export default function OKRDashboard({
           KPIs (Indicadores clave de rendimiento)
         </div>
         <div className={styles.kpiCards}>
-        {(kpis.length ? kpis : [{ title: "", value: "", trend: "" }, { title: "", value: "", trend: "" }, { title: "", value: "", trend: "" }]).slice(0, 3).map((kpi, i) => {
+        {kpiList.map((kpi, i) => {
           const t = (kpi.trend || "").trim();
           const trendUp = t.startsWith("↑");
           const trendDown = t.startsWith("↓");
           const trendClass = trendUp ? styles.kpiTrendPositive : trendDown ? styles.kpiTrendNegative : styles.kpiTrendNeutral;
+          const serves = (kpi.servesObjective || "").trim();
           return (
             <div key={i} className={styles.cardKPI}>
               <span className={styles.kpiIcon} aria-hidden>{kpiIcons[i]}</span>
               <p className={styles.kpiTitle}>{kpi.title || "—"}</p>
+              <p className={styles.kpiServesLine}>
+                <span className={styles.kpiServesLabel}>Atiende a: </span>
+                {serves || PLACEHOLDER_KPI_SERVES}
+              </p>
               <p className={styles.kpiValue}>{kpi.value || "—"}</p>
               <p className={`${styles.kpiTrend} ${trendClass}`}>{kpi.trend || "—"}</p>
               <div className={styles.miniChart}>
@@ -158,6 +195,13 @@ export default function OKRDashboard({
         <div className={styles.cardLabel}>Razonamiento (decisión del OKR)</div>
         <p className={styles.reasoningText}>
           {reasoning || "Añade tu razonamiento arriba."}
+        </p>
+      </div>
+
+      <div className={styles.cardPivotRelevance}>
+        <div className={styles.cardLabel}>Relevancia de monitorear este pivote</div>
+        <p className={styles.reasoningText}>
+          {pivotRelevance || "—"}
         </p>
       </div>
     </div>
